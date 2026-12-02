@@ -1,9 +1,11 @@
 import os
+import tempfile
 from dataclasses import dataclass
 
-# Vercel functions have a read-only filesystem except /tmp, so runtime files go there.
+# Vercel functions have a read-only filesystem except the temp folder (/tmp),
+# so runtime files go there. tempfile finds it rather than hard-coding the path.
 ON_VERCEL = bool(os.getenv("VERCEL"))
-_RUNTIME_DIR = "/tmp/citedrag" if ON_VERCEL else "."
+_RUNTIME_DIR = os.path.join(tempfile.gettempdir(), "citedrag") if ON_VERCEL else "."
 
 
 @dataclass(frozen=True)
