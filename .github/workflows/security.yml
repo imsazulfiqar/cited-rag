@@ -17,7 +17,7 @@ jobs:
     name: Bandit (Python code scan)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -30,7 +30,7 @@ jobs:
     name: pip-audit (dependency vulnerabilities)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -45,7 +45,7 @@ jobs:
       contents: read
       pull-requests: read # lets gitleaks list the commits in a pull request
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # scan the whole git history, not just the latest commit
       - uses: gitleaks/gitleaks-action@v3
