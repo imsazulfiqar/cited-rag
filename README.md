@@ -110,3 +110,23 @@ pytest -q
 ```
 
 The tests cover normalisation, chunking, market-aware retrieval, the metrics, citation rendering, extractive mode and every API endpoint, including parsing uploaded files, asking about your own documents, document filtering and the rate limit. Model calls are stubbed, so the tests run without an API key. CI runs them on every push.
+
+## Security checks
+
+Every push and pull request runs `.github/workflows/security.yml`, and it also runs weekly:
+
+| Check | What it looks for |
+| --- | --- |
+| **Bandit** | Risky patterns in the Python code in `src/` and `app.py`, such as unsafe temp files, shell calls or `eval`. Fails on medium or high severity. |
+| **pip-audit** | Known vulnerabilities (CVEs) in the packages in `requirements.txt`. |
+| **Gitleaks** | API keys, tokens and passwords committed anywhere in the git history. |
+
+**Dependabot** (`.github/dependabot.yml`) opens pull requests weekly to update Python packages and GitHub Actions.
+
+To run the code and dependency checks locally:
+
+```bash
+pip install bandit pip-audit
+bandit -r src app.py --severity-level medium
+pip-audit -r requirements.txt
+```
