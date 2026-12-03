@@ -1,5 +1,7 @@
 # citedrag
 
+[![tests](https://github.com/imsazulfiqar/cited-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/imsazulfiqar/cited-rag/actions/workflows/tests.yml) [![security](https://github.com/imsazulfiqar/cited-rag/actions/workflows/security.yml/badge.svg)](https://github.com/imsazulfiqar/cited-rag/actions/workflows/security.yml)
+
 **Grounded, cited question answering over long documents, with a built-in evaluation suite.**
 
 Analysts often have to dig answers out of long, dense reports. A plain chatbot over those reports is risky: it can blend markets together, invent figures, and give no way to check where an answer came from. `citedrag` answers questions only from the documents, cites the exact passage behind every claim, and includes an evaluation harness. The harness shows whether a change to the pipeline actually improved quality. A mini public version of RAG tool I built at work: ask questions about long reports and get answers that cite the exact passage they came from, plus an evaluation suite to check retrieval quality.
@@ -111,17 +113,18 @@ pytest -q
 
 The tests cover normalisation, chunking, market-aware retrieval, the metrics, citation rendering, extractive mode and every API endpoint, including parsing uploaded files, asking about your own documents, document filtering and the rate limit. Model calls are stubbed, so the tests run without an API key. CI runs them on every push.
 
-## Security checks
+## Security and maintenance
 
-Every push and pull request runs `.github/workflows/security.yml`, and it also runs weekly:
+Every change goes through automated security checks in GitHub Actions (`.github/workflows/security.yml`). They run on every push and pull request, and weekly, so newly disclosed vulnerabilities are caught even when the code hasn't changed.
 
-| Check | What it looks for |
+| Check | What it does |
 | --- | --- |
-| **Bandit** | Risky patterns in the Python code in `src/` and `app.py`, such as unsafe temp files, shell calls or `eval`. Fails on medium or high severity. |
-| **pip-audit** | Known vulnerabilities (CVEs) in the packages in `requirements.txt`. |
-| **Gitleaks** | API keys, tokens and passwords committed anywhere in the git history. |
+| **Bandit** (static analysis) | Scans the Python code in `src/` and `app.py` for insecure patterns such as unsafe temp files, shell calls or `eval`. Fails on medium or high severity. |
+| **pip-audit** (dependency scanning) | Checks every package in `requirements.txt` against known-vulnerability databases (CVEs). |
+| **Gitleaks** (secret scanning) | Scans the full git history for leaked API keys, tokens or passwords. |
+| **Dependabot** (automated updates) | Opens weekly pull requests to update Python packages and GitHub Actions (`.github/dependabot.yml`). Each update must pass the security checks and the test suite before it is merged. |
 
-**Dependabot** (`.github/dependabot.yml`) opens pull requests weekly to update Python packages and GitHub Actions.
+When these checks were first added, Bandit found one medium-severity issue: a hard-coded temp directory (B108, [CWE-377](https://cwe.mitre.org/data/definitions/377.html)). It was fixed by finding the directory with `tempfile.gettempdir()`, with no change to how the app runs on Vercel.
 
 To run the code and dependency checks locally:
 
